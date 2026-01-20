@@ -13,7 +13,7 @@ function App() {
   const renderPage = () => {
     switch (activePage) {
       case 'dashboard':
-        return <DashboardPage />;
+        return <DashboardPage onNavigate={setActivePage} />;
       case 'migration':
         return <MigrationPage />;
       case 'youth':
@@ -23,7 +23,7 @@ function App() {
       case 'alerts':
         return <AlertsPage />;
       default:
-        return <DashboardPage />;
+        return <DashboardPage onNavigate={setActivePage} />;
     }
   };
 

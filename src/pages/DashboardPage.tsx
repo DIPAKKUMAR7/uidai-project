@@ -1,9 +1,13 @@
 import { useEffect, useState } from 'react';
-import { Users, TrendingUp, MapPin, AlertCircle } from 'lucide-react';
+import { Users, TrendingUp, MapPin, AlertCircle, TrendingDown, BarChart3 } from 'lucide-react';
 import { loadDistrictData, calculateNationalMetrics } from '../utils/dataLoader';
-import type { DistrictData } from '../types';
+import type { DistrictData, PageType } from '../types';
 
-export default function DashboardPage() {
+interface DashboardPageProps {
+  onNavigate?: (page: PageType) => void;
+}
+
+export default function DashboardPage({ onNavigate }: DashboardPageProps) {
   const [metrics, setMetrics] = useState({
     totalYouth: 0,
     netMigration: 0,
@@ -78,6 +82,43 @@ export default function DashboardPage() {
       <div className="bg-white rounded-lg shadow p-6">
         <h2 className="text-2xl font-bold text-slate-800 mb-2">National Dashboard</h2>
         <p className="text-slate-600">High-level overview of migration patterns and youth demographics across India</p>
+      </div>
+
+      {/* Navigation Cards */}
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <button
+          onClick={() => onNavigate?.('migration')}
+          className="bg-gradient-to-br from-green-50 to-green-100 rounded-lg shadow-md p-8 hover:shadow-lg transition-all hover:scale-105 cursor-pointer border-2 border-green-200 group"
+        >
+          <div className="flex items-center justify-between mb-4">
+            <div className="p-4 bg-green-200 rounded-lg group-hover:bg-green-300 transition-colors">
+              <TrendingUp className="w-8 h-8 text-green-700" />
+            </div>
+            <TrendingDown className="w-6 h-6 text-red-500 opacity-50" />
+          </div>
+          <h3 className="text-2xl font-bold text-slate-800 mb-2">Migration Analysis</h3>
+          <p className="text-slate-600 mb-4">Explore immigration and emigration trends across states with interactive line charts showing inflow and outflow patterns.</p>
+          <div className="flex items-center text-green-700 font-semibold group-hover:translate-x-2 transition-transform">
+            View Details <span className="ml-2">→</span>
+          </div>
+        </button>
+
+        <button
+          onClick={() => onNavigate?.('youth')}
+          className="bg-gradient-to-br from-blue-50 to-blue-100 rounded-lg shadow-md p-8 hover:shadow-lg transition-all hover:scale-105 cursor-pointer border-2 border-blue-200 group"
+        >
+          <div className="flex items-center justify-between mb-4">
+            <div className="p-4 bg-blue-200 rounded-lg group-hover:bg-blue-300 transition-colors">
+              <BarChart3 className="w-8 h-8 text-blue-700" />
+            </div>
+            <Users className="w-6 h-6 text-blue-500 opacity-50" />
+          </div>
+          <h3 className="text-2xl font-bold text-slate-800 mb-2">Youth Intelligence</h3>
+          <p className="text-slate-600 mb-4">Analyze state-wise youth population (18+) with year-wise filters, showing demographic distribution and growth trends.</p>
+          <div className="flex items-center text-blue-700 font-semibold group-hover:translate-x-2 transition-transform">
+            View Details <span className="ml-2">→</span>
+          </div>
+        </button>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">

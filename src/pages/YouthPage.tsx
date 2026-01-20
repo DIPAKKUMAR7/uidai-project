@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react';
 import { Users, TrendingDown, TrendingUp, Building2, Home } from 'lucide-react';
 import { loadDistrictData } from '../utils/dataLoader';
+import { StateWiseYouthChart } from '../components/StateWiseYouthChart';
+import type { DistrictData } from '../types';
 
 interface YouthMetrics {
   totalYouth: number;
@@ -20,18 +22,19 @@ export default function YouthPage() {
     topGrowthDistricts: [],
     topDeclineDistricts: [],
   });
+  const [allData] = useState<DistrictData[]>(loadDistrictData());
 
   useEffect(() => {
-    const data = loadDistrictData().filter((d) => d.state !== '100000');
+    const filteredData = allData.filter((d) => d.state !== '100000');
 
-    const totalYouth = data.reduce((sum, d) => sum + d.age_18_greater, 0);
+    const totalYouth = filteredData.reduce((sum, d) => sum + d.age_18_greater, 0);
 
-    const metroDistricts = data.filter((d) => d.urban_pressure_score > 2.0);
+    const metroDistricts = filteredData.filter((d) => d.urban_pressure_score > 2.0);
     const metroYouth = metroDistricts.reduce((sum, d) => sum + d.age_18_greater, 0);
     const nonMetroYouth = totalYouth - metroYouth;
 
-    const growthDistricts = data
-      .filter((d) => d.trend === 'Immigration' && d.age_18_greater > 0)
+    const growthDistricts = filteredData
+      .filter((d) => d.net_flow > 0 && d.age_18_greater > 0)
       .sort((a, b) => b.age_18_greater - a.age_18_greater)
       .slice(0, 10)
       .map((d) => ({
@@ -40,8 +43,8 @@ export default function YouthPage() {
         youth: d.age_18_greater,
       }));
 
-    const declineDistricts = data
-      .filter((d) => d.trend === 'Emigration' && d.age_18_greater > 0)
+    const declineDistricts = filteredData
+      .filter((d) => d.net_flow < 0 && d.age_18_greater > 0)
       .sort((a, b) => a.net_flow - b.net_flow)
       .slice(0, 10)
       .map((d) => ({
@@ -50,7 +53,7 @@ export default function YouthPage() {
         youth: d.age_18_greater,
       }));
 
-    const avgMigration = data.reduce((sum, d) => sum + d.net_flow, 0) / data.length;
+    const avgMigration = filteredData.reduce((sum, d) => sum + d.net_flow, 0) / filteredData.length;
     const growthRate = (avgMigration / totalYouth) * 100;
 
     setMetrics({
@@ -61,7 +64,7 @@ export default function YouthPage() {
       topGrowthDistricts: growthDistricts,
       topDeclineDistricts: declineDistricts,
     });
-  }, []);
+  }, [allData]);
 
   return (
     <div className="space-y-6">
@@ -69,6 +72,11 @@ export default function YouthPage() {
         <h2 className="text-2xl font-bold text-slate-800 mb-2">Youth Intelligence</h2>
         <p className="text-slate-600">Analysis of youth demographics and mobility patterns across India</p>
       </div>
+
+      {/* State-Wise Youth Bar Chart */}
+      {allData.length > 0 && (
+        <StateWiseYouthChart data={allData} />
+      )}
 
       <div className="bg-blue-50 border-l-4 border-blue-500 p-5 rounded-lg">
         <div className="flex items-start space-x-3">

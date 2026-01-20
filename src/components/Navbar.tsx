@@ -1,4 +1,4 @@
-import { BarChart3, TrendingUp, Users, AlertTriangle, Brain } from 'lucide-react';
+import { BarChart3, TrendingUp, Users, Brain, Lightbulb, AlertTriangle } from 'lucide-react';
 import type { PageType } from '../types';
 
 interface NavbarProps {
@@ -11,7 +11,7 @@ export default function Navbar({ activePage, setActivePage }: NavbarProps) {
     { id: 'dashboard' as PageType, label: 'Dashboard', icon: BarChart3 },
     { id: 'migration' as PageType, label: 'Migration', icon: TrendingUp },
     { id: 'youth' as PageType, label: 'Youth Intelligence', icon: Users },
-    { id: 'intelligence' as PageType, label: 'Intelligence Hub', icon: Brain },
+    { id: 'intelligence' as PageType, label: 'Intelligence Hub', icon: Lightbulb },
     { id: 'alerts' as PageType, label: 'Alerts', icon: AlertTriangle },
   ];
 

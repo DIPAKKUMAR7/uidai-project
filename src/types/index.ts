@@ -19,49 +19,32 @@ export interface DistrictData {
   priority_level: 'LOW' | 'MEDIUM' | 'HIGH' | 'CRITICAL';
 }
 
-export interface AlertDistrict {
-  state: string;
-  district: string;
-  migration_signal_score?: number;
-  urban_pressure_score?: number;
-  net_flow_percentage?: number;
-}
-
-export interface AlertRule {
-  count: number;
-  districts?: AlertDistrict[];
-  states?: { state: string; net_flow_percentage: number }[];
-  threshold?: number;
-  severity?: string;
-}
-
-export interface AlertRules {
-  IMMIGRATION_SIGNALS: AlertRule;
-  EMIGRATION_SIGNALS: AlertRule;
-  CRITICAL_URBAN_PRESSURE: AlertRule;
-  HIGH_URBAN_PRESSURE: AlertRule;
-  RAPID_INFLOW: AlertRule;
-  RAPID_OUTFLOW: AlertRule;
-}
-
-export interface AlertData {
-  export_timestamp: string;
-  alert_summary: {
-    total_alerts: number;
-    critical_alerts: number;
-    high_alerts: number;
-  };
-  alert_rules: AlertRules;
-}
-
 export interface Alert {
   id: string;
-  type: 'IMMIGRATION' | 'EMIGRATION' | 'URBAN_PRESSURE' | 'RAPID_INFLOW' | 'RAPID_OUTFLOW';
+  type: string;
   severity: 'CRITICAL' | 'HIGH' | 'MEDIUM' | 'LOW';
   state: string;
   district?: string;
-  reason: string;
-  metric: number;
+  message: string;
+  timestamp: number;
+  rule?: string;
+}
+
+export interface AlertRule {
+  name: string;
+  type: string;
+  condition: string;
+  threshold: number;
+}
+
+export interface AlertData {
+  alert_rules: {
+    IMMIGRATION_SIGNALS: { districts: DistrictData[] };
+    EMIGRATION_SIGNALS: { districts: DistrictData[] };
+    CRITICAL_URBAN_PRESSURE: { districts: DistrictData[] };
+    HIGH_URBAN_PRESSURE: { districts: DistrictData[] };
+    RAPID_INFLOW: { states: any[] };
+  };
 }
 
 export type PageType = 'dashboard' | 'migration' | 'youth' | 'intelligence' | 'alerts';

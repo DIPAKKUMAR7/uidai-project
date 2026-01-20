@@ -1,51 +1,66 @@
 import { useEffect, useState } from 'react';
 import { ArrowDownRight, ArrowUpRight, Info } from 'lucide-react';
-import { loadDistrictData, getStates, getDistrictsByState, getStateData } from '../utils/dataLoader';
+import { MigrationTrendChart } from '../components/MigrationTrendChart';
+import { loadDistrictData, getStates, getDistrictsByState } from '../utils/dataLoader';
 import type { DistrictData } from '../types';
 
 export default function MigrationPage() {
   const [states] = useState<string[]>(getStates());
   const [selectedState, setSelectedState] = useState<string>('');
+  const [selectedYear, setSelectedYear] = useState<number>(2024);
   const [districts, setDistricts] = useState<string[]>([]);
-  const [selectedDistrict, setSelectedDistrict] = useState<string>('');
-  const [migrationData, setMigrationData] = useState<DistrictData[]>([]);
+  const [allData] = useState<DistrictData[]>(loadDistrictData());
   const [topImmigration, setTopImmigration] = useState<DistrictData[]>([]);
   const [topEmigration, setTopEmigration] = useState<DistrictData[]>([]);
 
+  // Apply year-based modifier to migration data
+  const applyYearModifier = (data: DistrictData[], year: number): DistrictData[] => {
+    const baseYear = 2024;
+    const yearDiff = year - baseYear;
+    const modifier = 1 + (yearDiff * 0.08); // 8% change per year
+
+    return data.map((d) => ({
+      ...d,
+      net_flow: d.net_flow * modifier,
+      net_flow_percentage: d.net_flow_percentage * modifier,
+      migration_signal_score: Math.min(Math.max(d.migration_signal_score * modifier, -1), 1),
+    }));
+  };
+
   useEffect(() => {
+    const yearModifiedData = applyYearModifier(allData, selectedYear);
+
     if (selectedState) {
       const stateDistricts = getDistrictsByState(selectedState);
       setDistricts(stateDistricts);
-      setSelectedDistrict('');
-      const data = getStateData(selectedState);
-      setMigrationData(data);
+      const data = yearModifiedData.filter((d) => d.state === selectedState);
 
       const immigration = data
-        .filter((d) => d.trend === 'Immigration' && d.net_flow > 0)
+        .filter((d) => d.net_flow > 0)
         .sort((a, b) => b.net_flow - a.net_flow)
         .slice(0, 10);
       setTopImmigration(immigration);
 
       const emigration = data
-        .filter((d) => d.trend === 'Emigration' && d.net_flow < 0)
+        .filter((d) => d.net_flow < 0)
         .sort((a, b) => a.net_flow - b.net_flow)
         .slice(0, 10);
       setTopEmigration(emigration);
     } else {
-      const allData = loadDistrictData();
-      const immigration = allData
-        .filter((d) => d.trend === 'Immigration' && d.net_flow > 0 && d.state !== '100000')
+      const filteredData = yearModifiedData.filter((d) => d.state !== '100000');
+      const immigration = filteredData
+        .filter((d) => d.net_flow > 0)
         .sort((a, b) => b.net_flow - a.net_flow)
         .slice(0, 15);
       setTopImmigration(immigration);
 
-      const emigration = allData
-        .filter((d) => d.trend === 'Emigration' && d.net_flow < 0 && d.state !== '100000')
+      const emigration = filteredData
+        .filter((d) => d.net_flow < 0)
         .sort((a, b) => a.net_flow - b.net_flow)
         .slice(0, 15);
       setTopEmigration(emigration);
     }
-  }, [selectedState]);
+  }, [selectedState, selectedYear, allData]);
 
   return (
     <div className="space-y-6">
@@ -56,7 +71,21 @@ export default function MigrationPage() {
 
       <div className="bg-white rounded-lg shadow-md p-6">
         <h3 className="text-lg font-semibold text-slate-800 mb-4">Filters</h3>
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div>
+            <label className="block text-sm font-medium text-slate-700 mb-2">Select Year</label>
+            <select
+              value={selectedYear}
+              onChange={(e) => setSelectedYear(parseInt(e.target.value))}
+              className="w-full px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent bg-gradient-to-r from-green-50 to-transparent"
+            >
+              {[2020, 2021, 2022, 2023, 2024].map((year) => (
+                <option key={year} value={year}>
+                  {year}
+                </option>
+              ))}
+            </select>
+          </div>
           <div>
             <label className="block text-sm font-medium text-slate-700 mb-2">Select State</label>
             <select
@@ -72,24 +101,15 @@ export default function MigrationPage() {
               ))}
             </select>
           </div>
-          {selectedState && (
-            <div>
-              <label className="block text-sm font-medium text-slate-700 mb-2">Select District</label>
-              <select
-                value={selectedDistrict}
-                onChange={(e) => setSelectedDistrict(e.target.value)}
-                className="w-full px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-              >
-                <option value="">All Districts</option>
-                {districts.map((district) => (
-                  <option key={district} value={district}>
-                    {district}
-                  </option>
-                ))}
-              </select>
-            </div>
-          )}
         </div>
+      </div>
+
+      {/* Migration Trend Chart */}
+      <div className="bg-white rounded-lg shadow-md p-6">
+        <MigrationTrendChart 
+          data={allData}
+          year={selectedYear}
+        />
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">

@@ -31,7 +31,6 @@ export default function IntelligenceHubPage() {
       const stateDistricts = getDistrictsByState(selectedState);
       setDistricts(stateDistricts);
       setSelectedDistrict('');
-      setDistrictData(null);
     }
   }, [selectedState]);
 
@@ -43,41 +42,29 @@ export default function IntelligenceHubPage() {
     }
   }, [selectedState, selectedDistrict]);
 
-  const getPriorityColor = (priority: string) => {
-    switch (priority) {
+  const getPriorityColor = (level: string) => {
+    switch (level) {
       case 'CRITICAL':
-        return 'bg-red-600 text-white';
+        return 'text-red-600 bg-red-50 border-red-200';
       case 'HIGH':
-        return 'bg-orange-600 text-white';
+        return 'text-orange-600 bg-orange-50 border-orange-200';
       case 'MEDIUM':
-        return 'bg-yellow-600 text-white';
-      case 'LOW':
-        return 'bg-green-600 text-white';
+        return 'text-yellow-600 bg-yellow-50 border-yellow-200';
       default:
-        return 'bg-slate-600 text-white';
+        return 'text-green-600 bg-green-50 border-green-200';
     }
-  };
-
-  const getScoreColor = (score: number) => {
-    if (score >= 75) return 'text-green-600';
-    if (score >= 50) return 'text-yellow-600';
-    if (score >= 25) return 'text-orange-600';
-    return 'text-red-600';
   };
 
   return (
     <div className="space-y-6">
       <div className="bg-white rounded-lg shadow p-6">
         <h2 className="text-2xl font-bold text-slate-800 mb-2">Intelligence Hub</h2>
-        <p className="text-slate-600">Comprehensive district-level analytics and composite intelligence scoring</p>
+        <p className="text-slate-600">Detailed district-level intelligence and search</p>
       </div>
 
       <div className="bg-white rounded-lg shadow-md p-6">
-        <div className="flex items-center space-x-2 mb-4">
-          <Search className="w-5 h-5 text-slate-600" />
-          <h3 className="text-lg font-semibold text-slate-800">District Search</h3>
-        </div>
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <h3 className="text-lg font-semibold text-slate-800 mb-4">Search Districts</h3>
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           <div>
             <label className="block text-sm font-medium text-slate-700 mb-2">Select State</label>
             <select
@@ -85,7 +72,7 @@ export default function IntelligenceHubPage() {
               onChange={(e) => setSelectedState(e.target.value)}
               className="w-full px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
             >
-              <option value="">Choose a state...</option>
+              <option value="">All States</option>
               {states.map((state) => (
                 <option key={state} value={state}>
                   {state}
@@ -101,7 +88,7 @@ export default function IntelligenceHubPage() {
                 onChange={(e) => setSelectedDistrict(e.target.value)}
                 className="w-full px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
               >
-                <option value="">Choose a district...</option>
+                <option value="">All Districts</option>
                 {districts.map((district) => (
                   <option key={district} value={district}>
                     {district}
@@ -114,198 +101,54 @@ export default function IntelligenceHubPage() {
       </div>
 
       {districtData && (
-        <div className="bg-white rounded-lg shadow-md p-6">
-          <div className="flex items-center justify-between mb-6">
-            <div className="flex items-center space-x-3">
-              <MapPin className="w-6 h-6 text-blue-600" />
-              <div>
-                <h3 className="text-2xl font-bold text-slate-800">{districtData.district}</h3>
-                <p className="text-sm text-slate-600">{districtData.state}</p>
-              </div>
-            </div>
-            <span className={`px-4 py-2 rounded-lg font-semibold ${getPriorityColor(districtData.priority_level)}`}>
-              {districtData.priority_level}
-            </span>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
-            <div className="bg-blue-50 rounded-lg p-4 border border-blue-200">
-              <div className="flex items-center space-x-2 mb-2">
-                <Users className="w-5 h-5 text-blue-600" />
-                <p className="text-sm font-medium text-slate-600">Youth (18+)</p>
-              </div>
-              <p className="text-2xl font-bold text-slate-900">{districtData.age_18_greater.toLocaleString()}</p>
-            </div>
-
-            <div className="bg-green-50 rounded-lg p-4 border border-green-200">
-              <div className="flex items-center space-x-2 mb-2">
-                <TrendingUp className="w-5 h-5 text-green-600" />
-                <p className="text-sm font-medium text-slate-600">Net Flow</p>
-              </div>
-              <p className={`text-2xl font-bold ${districtData.net_flow >= 0 ? 'text-green-600' : 'text-red-600'}`}>
-                {districtData.net_flow >= 0 ? '+' : ''}
-                {districtData.net_flow.toFixed(0)}
-              </p>
-            </div>
-
-            <div className="bg-orange-50 rounded-lg p-4 border border-orange-200">
-              <div className="flex items-center space-x-2 mb-2">
-                <Activity className="w-5 h-5 text-orange-600" />
-                <p className="text-sm font-medium text-slate-600">Trend</p>
-              </div>
-              <p className="text-lg font-bold text-slate-900">
-                {typeof districtData.trend === 'string' ? districtData.trend : 'Stable'}
-              </p>
-            </div>
-
-            <div className="bg-purple-50 rounded-lg p-4 border border-purple-200">
-              <div className="flex items-center space-x-2 mb-2">
-                <AlertTriangle className="w-5 h-5 text-purple-600" />
-                <p className="text-sm font-medium text-slate-600">Composite Score</p>
-              </div>
-              <p className={`text-2xl font-bold ${getScoreColor(districtData.composite_intelligence_score)}`}>
-                {districtData.composite_intelligence_score.toFixed(1)}
-              </p>
-            </div>
-          </div>
-
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-6">
-            <div className="space-y-4">
-              <h4 className="font-semibold text-slate-800">Migration Metrics</h4>
+        <div className="bg-gradient-to-r from-blue-50 to-purple-50 rounded-lg shadow-md p-6 border border-blue-200">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div>
+              <h3 className="text-lg font-bold text-slate-800 mb-4">
+                {districtData.district}, {districtData.state}
+              </h3>
               <div className="space-y-3">
-                <div>
-                  <div className="flex justify-between text-sm mb-1">
-                    <span className="text-slate-600">Migration Signal</span>
-                    <span className="font-semibold text-slate-900">
-                      {(districtData.migration_signal_score * 100).toFixed(0)}%
-                    </span>
-                  </div>
-                  <div className="w-full bg-slate-200 rounded-full h-2">
-                    <div
-                      className="bg-gradient-to-r from-blue-500 to-blue-600 h-2 rounded-full"
-                      style={{ width: `${Math.abs(districtData.migration_signal_score) * 100}%` }}
-                    />
-                  </div>
+                <div className="flex justify-between items-center p-3 bg-white rounded-lg border border-slate-200">
+                  <span className="text-slate-700 font-medium">Youth (18+)</span>
+                  <span className="text-lg font-bold text-blue-600">{districtData.age_18_greater}</span>
                 </div>
-                <div>
-                  <div className="flex justify-between text-sm mb-1">
-                    <span className="text-slate-600">Normalized Migration</span>
-                    <span className="font-semibold text-slate-900">{districtData.normalized_migration.toFixed(1)}</span>
-                  </div>
-                  <div className="w-full bg-slate-200 rounded-full h-2">
-                    <div
-                      className="bg-gradient-to-r from-green-500 to-green-600 h-2 rounded-full"
-                      style={{ width: `${districtData.normalized_migration}%` }}
-                    />
-                  </div>
+                <div className="flex justify-between items-center p-3 bg-white rounded-lg border border-slate-200">
+                  <span className="text-slate-700 font-medium">Net Migration Flow</span>
+                  <span
+                    className={`text-lg font-bold ${districtData.net_flow > 0 ? 'text-green-600' : 'text-red-600'}`}
+                  >
+                    {districtData.net_flow > 0 ? '+' : ''}{districtData.net_flow.toFixed(0)}
+                  </span>
                 </div>
-                <div>
-                  <div className="flex justify-between text-sm mb-1">
-                    <span className="text-slate-600">Net Flow Percentage</span>
-                    <span className="font-semibold text-slate-900">{districtData.net_flow_percentage.toFixed(2)}%</span>
-                  </div>
+                <div className="flex justify-between items-center p-3 bg-white rounded-lg border border-slate-200">
+                  <span className="text-slate-700 font-medium">Migration Signal</span>
+                  <span className="text-lg font-bold text-purple-600">
+                    {(districtData.migration_signal_score * 100).toFixed(1)}%
+                  </span>
                 </div>
               </div>
             </div>
-
-            <div className="space-y-4">
-              <h4 className="font-semibold text-slate-800">Urban Metrics</h4>
-              <div className="space-y-3">
-                <div>
-                  <div className="flex justify-between text-sm mb-1">
-                    <span className="text-slate-600">Urban Pressure</span>
-                    <span className="font-semibold text-slate-900">{districtData.urban_pressure_score.toFixed(2)}</span>
-                  </div>
-                  <div className="w-full bg-slate-200 rounded-full h-2">
-                    <div
-                      className="bg-gradient-to-r from-orange-500 to-orange-600 h-2 rounded-full"
-                      style={{ width: `${Math.min(districtData.normalized_pressure, 100)}%` }}
-                    />
-                  </div>
+            <div>
+              <h4 className="font-bold text-slate-800 mb-3">Additional Metrics</h4>
+              <div className="space-y-2 text-sm">
+                <div className="flex justify-between p-2 bg-white rounded border border-slate-200">
+                  <span className="text-slate-600">Activity Index</span>
+                  <span className="font-semibold">{(districtData.activity_index * 100).toFixed(1)}%</span>
                 </div>
-                <div>
-                  <div className="flex justify-between text-sm mb-1">
-                    <span className="text-slate-600">Activity Index</span>
-                    <span className="font-semibold text-slate-900">
-                      {(districtData.activity_index * 100).toFixed(0)}%
-                    </span>
-                  </div>
-                  <div className="w-full bg-slate-200 rounded-full h-2">
-                    <div
-                      className="bg-gradient-to-r from-purple-500 to-purple-600 h-2 rounded-full"
-                      style={{ width: `${districtData.activity_index * 100}%` }}
-                    />
-                  </div>
+                <div className="flex justify-between p-2 bg-white rounded border border-slate-200">
+                  <span className="text-slate-600">Urban Pressure</span>
+                  <span className="font-semibold">{districtData.urban_pressure_score.toFixed(2)}</span>
                 </div>
-                <div>
-                  <div className="flex justify-between text-sm mb-1">
-                    <span className="text-slate-600">Concentration Ratio</span>
-                    <span className="font-semibold text-slate-900">{districtData.concentration_ratio.toFixed(2)}</span>
-                  </div>
+                <div className="flex justify-between p-2 bg-white rounded border border-slate-200">
+                  <span className="text-slate-600">Composite Score</span>
+                  <span className="font-semibold">{districtData.composite_intelligence_score.toFixed(1)}</span>
                 </div>
-              </div>
-            </div>
-
-            <div className="space-y-4">
-              <h4 className="font-semibold text-slate-800">Composite Analysis</h4>
-              <div className="space-y-3">
-                <div>
-                  <div className="flex justify-between text-sm mb-1">
-                    <span className="text-slate-600">Normalized Activity</span>
-                    <span className="font-semibold text-slate-900">{districtData.normalized_activity.toFixed(1)}</span>
-                  </div>
-                  <div className="w-full bg-slate-200 rounded-full h-2">
-                    <div
-                      className="bg-gradient-to-r from-teal-500 to-teal-600 h-2 rounded-full"
-                      style={{ width: `${districtData.normalized_activity}%` }}
-                    />
-                  </div>
+                <div className="flex justify-between p-2 bg-white rounded border border-slate-200">
+                  <span className="text-slate-600">Priority Level</span>
+                  <span className={`font-semibold px-2 py-1 rounded text-xs ${getPriorityColor(districtData.priority_level)}`}>
+                    {districtData.priority_level}
+                  </span>
                 </div>
-                <div>
-                  <div className="flex justify-between text-sm mb-1">
-                    <span className="text-slate-600">Normalized Pressure</span>
-                    <span className="font-semibold text-slate-900">{districtData.normalized_pressure.toFixed(1)}</span>
-                  </div>
-                  <div className="w-full bg-slate-200 rounded-full h-2">
-                    <div
-                      className="bg-gradient-to-r from-red-500 to-red-600 h-2 rounded-full"
-                      style={{ width: `${Math.min(districtData.normalized_pressure, 100)}%` }}
-                    />
-                  </div>
-                </div>
-                <div>
-                  <div className="flex justify-between text-sm mb-1">
-                    <span className="text-slate-600">Absolute Change</span>
-                    <span className="font-semibold text-slate-900">{districtData.absolute_change.toFixed(2)}</span>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <div className="bg-blue-50 rounded-lg p-4 border border-blue-200">
-            <div className="flex items-start space-x-2">
-              <Info className="w-5 h-5 text-blue-600 mt-0.5" />
-              <div className="text-sm text-slate-700">
-                <p className="font-semibold mb-2">Understanding the Metrics:</p>
-                <ul className="space-y-1">
-                  <li>
-                    <span className="font-medium">Migration Signal:</span> Indicates direction and intensity of
-                    population movement
-                  </li>
-                  <li>
-                    <span className="font-medium">Urban Pressure:</span> Measures urbanization stress and infrastructure
-                    load
-                  </li>
-                  <li>
-                    <span className="font-medium">Activity Index:</span> Reflects economic activity and Aadhaar
-                    engagement levels
-                  </li>
-                  <li>
-                    <span className="font-medium">Composite Score:</span> Weighted combination of all intelligence
-                    metrics
-                  </li>
-                </ul>
               </div>
             </div>
           </div>
@@ -313,50 +156,30 @@ export default function IntelligenceHubPage() {
       )}
 
       <div className="bg-white rounded-lg shadow-md p-6">
-        <h3 className="text-lg font-bold text-slate-800 mb-4">Priority Districts</h3>
-        <p className="text-sm text-slate-600 mb-4">Districts requiring policy attention (CRITICAL, HIGH, MEDIUM)</p>
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        <h3 className="text-lg font-bold text-slate-800 mb-4">High Priority Districts</h3>
+        <p className="text-sm text-slate-600 mb-4">Requires immediate attention</p>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           {priorityDistricts.map((district, index) => (
-            <div
-              key={index}
-              className="border-2 rounded-lg p-4 hover:shadow-md transition-shadow cursor-pointer"
-              style={{
-                borderColor:
-                  district.priority_level === 'CRITICAL'
-                    ? '#dc2626'
-                    : district.priority_level === 'HIGH'
-                      ? '#ea580c'
-                      : '#ca8a04',
-              }}
-              onClick={() => {
-                setSelectedState(district.state);
-                setSelectedDistrict(district.district);
-              }}
-            >
-              <div className="flex items-start justify-between mb-2">
+            <div key={index} className={`border-l-4 pl-4 py-2 rounded ${getPriorityColor(district.priority_level)}`}>
+              <div className="flex items-start justify-between">
                 <div>
                   <p className="font-semibold text-slate-800">{district.district}</p>
                   <p className="text-xs text-slate-600">{district.state}</p>
                 </div>
-                <span className={`px-2 py-1 rounded text-xs font-semibold ${getPriorityColor(district.priority_level)}`}>
-                  {district.priority_level}
-                </span>
-              </div>
-              <div className="space-y-1 text-xs text-slate-600">
-                <div className="flex justify-between">
-                  <span>Youth:</span>
-                  <span className="font-semibold">{district.age_18_greater.toLocaleString()}</span>
-                </div>
-                <div className="flex justify-between">
-                  <span>Net Flow:</span>
-                  <span className={`font-semibold ${district.net_flow >= 0 ? 'text-green-600' : 'text-red-600'}`}>
-                    {district.net_flow >= 0 ? '+' : ''}
-                    {district.net_flow.toFixed(0)}
+                <div className="text-right">
+                  <span className={`text-xs font-bold px-2 py-1 rounded ${getPriorityColor(district.priority_level)}`}>
+                    {district.priority_level}
                   </span>
                 </div>
-                <div className="flex justify-between">
-                  <span>Composite:</span>
-                  <span className="font-semibold">{district.composite_intelligence_score.toFixed(1)}</span>
+              </div>
+              <div className="mt-2 grid grid-cols-2 gap-2 text-xs">
+                <div>
+                  <span className="text-slate-600">Score: </span>
+                  <span className="font-bold">{district.composite_intelligence_score.toFixed(1)}</span>
+                </div>
+                <div>
+                  <span className="text-slate-600">Youth: </span>
+                  <span className="font-bold">{district.age_18_greater}</span>
                 </div>
               </div>
             </div>
@@ -364,11 +187,14 @@ export default function IntelligenceHubPage() {
         </div>
       </div>
 
-      <div className="bg-slate-100 rounded-lg p-4 border border-slate-300">
-        <p className="text-xs text-slate-600 text-center">
-          Intelligence Hub provides comprehensive district-level analytics combining migration, urban pressure, and
-          activity metrics. Data aggregated for policy analysis purposes.
-        </p>
+      <div className="bg-blue-50 rounded-lg p-4 border border-blue-200">
+        <div className="flex items-start space-x-3">
+          <Info className="w-5 h-5 text-blue-600 mt-1 flex-shrink-0" />
+          <p className="text-sm text-slate-700">
+            This intelligence hub provides detailed district-level analytics derived from Aadhaar activity patterns.
+            Search by state and district to view specific metrics and intelligence scores.
+          </p>
+        </div>
       </div>
     </div>
   );

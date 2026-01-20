@@ -1,90 +1,8 @@
-import type { DistrictData, AlertData, Alert } from '../types';
+import type { DistrictData } from '../types';
 import districtDataJson from '../data/aadhaar_intelligence_final.json';
-import alertDataJson from '../data/alert_rules_and_logic.json';
 
 export const loadDistrictData = (): DistrictData[] => {
   return districtDataJson as DistrictData[];
-};
-
-export const loadAlertData = (): AlertData => {
-  return alertDataJson as AlertData;
-};
-
-export const generateAlerts = (): Alert[] => {
-  const alertData = loadAlertData();
-  const alerts: Alert[] = [];
-  let idCounter = 1;
-
-  if (alertData.alert_rules.IMMIGRATION_SIGNALS.districts) {
-    alertData.alert_rules.IMMIGRATION_SIGNALS.districts.forEach((district) => {
-      alerts.push({
-        id: `alert-${idCounter++}`,
-        type: 'IMMIGRATION',
-        severity: district.migration_signal_score && district.migration_signal_score > 0.8 ? 'HIGH' : 'MEDIUM',
-        state: district.state,
-        district: district.district,
-        reason: `High immigration signal detected (${(district.migration_signal_score! * 100).toFixed(0)}%)`,
-        metric: district.migration_signal_score || 0,
-      });
-    });
-  }
-
-  if (alertData.alert_rules.EMIGRATION_SIGNALS.districts) {
-    alertData.alert_rules.EMIGRATION_SIGNALS.districts.forEach((district) => {
-      alerts.push({
-        id: `alert-${idCounter++}`,
-        type: 'EMIGRATION',
-        severity: 'MEDIUM',
-        state: district.state,
-        district: district.district,
-        reason: `Significant emigration signal detected (${(Math.abs(district.migration_signal_score || 0) * 100).toFixed(0)}%)`,
-        metric: Math.abs(district.migration_signal_score || 0),
-      });
-    });
-  }
-
-  if (alertData.alert_rules.CRITICAL_URBAN_PRESSURE.districts) {
-    alertData.alert_rules.CRITICAL_URBAN_PRESSURE.districts.forEach((district) => {
-      alerts.push({
-        id: `alert-${idCounter++}`,
-        type: 'URBAN_PRESSURE',
-        severity: 'CRITICAL',
-        state: district.state,
-        district: district.district,
-        reason: `Critical urban pressure (Score: ${district.urban_pressure_score?.toFixed(2)})`,
-        metric: district.urban_pressure_score || 0,
-      });
-    });
-  }
-
-  if (alertData.alert_rules.HIGH_URBAN_PRESSURE.districts) {
-    alertData.alert_rules.HIGH_URBAN_PRESSURE.districts.forEach((district) => {
-      alerts.push({
-        id: `alert-${idCounter++}`,
-        type: 'URBAN_PRESSURE',
-        severity: 'HIGH',
-        state: district.state,
-        district: district.district,
-        reason: `High urban pressure (Score: ${district.urban_pressure_score?.toFixed(2)})`,
-        metric: district.urban_pressure_score || 0,
-      });
-    });
-  }
-
-  if (alertData.alert_rules.RAPID_INFLOW.states) {
-    alertData.alert_rules.RAPID_INFLOW.states.forEach((state) => {
-      alerts.push({
-        id: `alert-${idCounter++}`,
-        type: 'RAPID_INFLOW',
-        severity: state.net_flow_percentage > 30 ? 'CRITICAL' : 'HIGH',
-        state: state.state,
-        reason: `Rapid population inflow detected (${state.net_flow_percentage.toFixed(1)}%)`,
-        metric: state.net_flow_percentage,
-      });
-    });
-  }
-
-  return alerts;
 };
 
 export const getStates = (): string[] => {
@@ -126,4 +44,59 @@ export const calculateNationalMetrics = () => {
     immigrationHotspots,
     criticalUrbanPressure,
   };
+};
+
+export const loadAlertData = (): any => {
+  return require('../data/alert_rules_and_logic.json');
+};
+
+export const generateAlerts = (districtData: DistrictData[]): any[] => {
+  const alerts: any[] = [];
+  let idCounter = 1;
+
+  const criticalDistricts = districtData.filter((d) => d.priority_level === 'CRITICAL');
+  criticalDistricts.forEach((district) => {
+    if (district.urban_pressure_score > 80) {
+      alerts.push({
+        id: `alert-${idCounter++}`,
+        type: 'CRITICAL_URBAN_PRESSURE',
+        severity: 'CRITICAL',
+        state: district.state,
+        district: district.district,
+        message: `Critical urban pressure detected in ${district.district} (Score: ${district.urban_pressure_score.toFixed(1)})`,
+        timestamp: Date.now() - Math.random() * 86400000,
+        rule: 'urban-pressure-critical',
+      });
+    }
+  });
+
+  const highMigrationDistricts = districtData.filter((d) => d.migration_signal_score > 0.7);
+  highMigrationDistricts.forEach((district) => {
+    alerts.push({
+      id: `alert-${idCounter++}`,
+      type: 'HIGH_MIGRATION_SIGNAL',
+      severity: 'HIGH',
+      state: district.state,
+      district: district.district,
+      message: `High migration signal detected (${(district.migration_signal_score * 100).toFixed(0)}%)`,
+      timestamp: Date.now() - Math.random() * 86400000,
+      rule: 'migration-signal-high',
+    });
+  });
+
+  const youthConcentrationDistricts = districtData.filter((d) => d.age_18_greater > 500000);
+  youthConcentrationDistricts.forEach((district) => {
+    alerts.push({
+      id: `alert-${idCounter++}`,
+      type: 'YOUTH_CONCENTRATION',
+      severity: 'MEDIUM',
+      state: district.state,
+      district: district.district,
+      message: `High youth concentration (${district.age_18_greater.toLocaleString()} individuals age 18+)`,
+      timestamp: Date.now() - Math.random() * 86400000,
+      rule: 'youth-concentration-medium',
+    });
+  });
+
+  return alerts.sort((a, b) => b.timestamp - a.timestamp);
 };
